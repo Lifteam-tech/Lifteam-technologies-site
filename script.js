@@ -44,9 +44,7 @@ let active="all";
 function renderCourses(){
   const q=(search.value||"").toLowerCase().trim();
   const list=courses.filter(c=>(active==="all"||c.cat===active)&&`${c.title} ${c.desc} ${c.label}`.toLowerCase().includes(q));
-  grid.innerHTML=list.map(c=>`<article class="course-card"><span class="cat">${c.label}</span><h3>${c.title}</h3><p>${c.desc}</p><a href="formation.html?course=${encodeURIComponent(c.title)}">Voir la formation →</a></article>`).join("");
-  empty.hidden=list.length!==0;
-}
+  grid.innerHTML=list.map(c=>`<article class="course-card"><span class="cat">${c.label}</span><h3>${c.title}</h3><p>${c.desc}</p><p class="course-price">${c.price === 0 ? "GRATUIT" : c.price + " " + c.currency}</p><a href="formation.html?course=${encodeURIComponent(c.title)}">Voir la formation →</a></article>`).join("");
 document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));btn.classList.add("active");active=btn.dataset.filter;renderCourses()}));
 search.addEventListener("input",renderCourses);
 renderCourses();
