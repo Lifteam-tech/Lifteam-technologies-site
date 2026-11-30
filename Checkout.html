@@ -1,1 +1,310 @@
 
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta
+    name="description"
+    content="Finalisez votre inscription à une formation Lifteam & Technologies."
+  >
+
+  <meta name="theme-color" content="#10265B">
+
+  <title>Inscription | Lifteam & Technologies</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  >
+</head>
+
+<body>
+
+<header class="site-header">
+
+  <a class="brand" href="index.html">
+    <span class="brand-mark">L</span>
+
+    <span>
+      <strong>LIFTEAM <em>&amp;</em></strong>
+      <small>TECHNOLOGIES</small>
+    </span>
+  </a>
+
+  <nav class="desktop-nav">
+    <a href="index.html#formations">Formations</a>
+    <a href="agence.html">Agence Digitale</a>
+    <a href="a-propos.html">À propos</a>
+  </nav>
+
+  <button class="menu-btn" aria-label="Menu">☰</button>
+
+</header>
+
+
+<main>
+
+<section class="inner-hero compact">
+
+  <p class="eyebrow">INSCRIPTION</p>
+
+  <h1 id="checkoutTitle">
+    Finalisez votre inscription
+  </h1>
+
+  <p id="checkoutDescription">
+    Vérification de votre formation et création sécurisée de votre commande.
+  </p>
+
+</section>
+
+
+<section class="section">
+
+  <div
+    id="checkoutApp"
+    style="
+      max-width: 760px;
+      margin: 0 auto;
+    "
+  >
+
+    <div
+      id="checkoutLoading"
+      style="text-align:center;padding:40px 20px;"
+    >
+      Vérification de votre session…
+    </div>
+
+
+    <div
+      id="checkoutError"
+      hidden
+      style="
+        padding:20px;
+        border-radius:14px;
+        background:#fff0f0;
+        border:1px solid #e5b4b4;
+        color:#8a1c1c;
+        margin-bottom:20px;
+      "
+    ></div>
+
+
+    <div
+      id="checkoutCard"
+      hidden
+      style="
+        background:#fff;
+        border-radius:20px;
+        padding:30px;
+        box-shadow:0 12px 40px rgba(0,0,0,.08);
+      "
+    >
+
+      <div style="margin-bottom:25px;">
+
+        <span
+          id="checkoutCategory"
+          class="cat"
+        ></span>
+
+        <h2
+          id="checkoutProduct"
+          style="margin:10px 0 8px;"
+        ></h2>
+
+        <p
+          id="checkoutSummary"
+          style="margin:0;"
+        ></p>
+
+      </div>
+
+
+      <div
+        style="
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          gap:20px;
+          padding:20px 0;
+          border-top:1px solid #eee;
+          border-bottom:1px solid #eee;
+          margin-bottom:25px;
+        "
+      >
+
+        <strong>Total</strong>
+
+        <strong
+          id="checkoutPrice"
+          style="font-size:1.5rem;"
+        ></strong>
+
+      </div>
+
+
+      <div
+        id="paymentSection"
+        hidden
+      >
+
+        <h3>Mode de paiement</h3>
+
+        <p>
+          Votre commande sera créée en statut
+          <strong>en attente</strong>
+          jusqu'à confirmation du paiement.
+        </p>
+
+
+        <div
+          style="
+            display:grid;
+            gap:12px;
+            margin:20px 0;
+          "
+        >
+
+          <label>
+            <input
+              type="radio"
+              name="payment_method"
+              value="moncash"
+            >
+            MonCash
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="payment_method"
+              value="natcash"
+            >
+            NatCash
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="payment_method"
+              value="bank_transfer"
+            >
+            Virement bancaire
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="payment_method"
+              value="bank_card"
+            >
+            Carte bancaire internationale
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="payment_method"
+              value="manual"
+            >
+            Paiement manuel
+          </label>
+
+        </div>
+
+      </div>
+
+
+      <div
+        id="efsSection"
+        hidden
+        style="
+          padding:20px;
+          border-radius:14px;
+          background:#f5f8ff;
+          border:1px solid #dce5f7;
+          margin-bottom:25px;
+        "
+      >
+
+        <strong>English for Success — EFS</strong>
+
+        <p style="margin-bottom:0;">
+          Cette formation est gratuite.
+          Aucun paiement n'est nécessaire.
+          Votre inscription sera confirmée automatiquement.
+        </p>
+
+      </div>
+
+
+      <button
+        id="checkoutButton"
+        class="btn btn-gold full"
+        type="button"
+      >
+        Confirmer mon inscription
+      </button>
+
+
+      <div
+        id="checkoutResult"
+        hidden
+        style="
+          margin-top:20px;
+          padding:20px;
+          border-radius:14px;
+          background:#f1f8f3;
+          border:1px solid #b8d9c1;
+        "
+      ></div>
+
+    </div>
+
+  </div>
+
+</section>
+
+</main>
+
+
+<footer>
+
+  <div class="footer-brand">
+
+    <span class="brand-mark">L</span>
+
+    <div>
+      <strong>LIFTEAM &amp; TECHNOLOGIES</strong>
+
+      <small>
+        Le savoir pour réussir, le digital pour rayonner.
+      </small>
+    </div>
+
+  </div>
+
+  <p>
+    © 2026 Lifteam &amp; Technologies
+  </p>
+
+</footer>
+
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Configuration/auth existante -->
+<script src="auth.js"></script>
+
+<!-- Checkout -->
+<script src="checkout.js"></script>
+
+</body>
+</html>
