@@ -1,0 +1,336 @@
+
+/* =====================================================
+   LIFTEAM & TECHNOLOGIES
+   ESPACE CLIENT — DASHBOARD
+   ===================================================== */
+
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+
+  const client = () => window.lifteamSupabase;
+
+  const escapeHTML = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+
+  const money = (amount, currency = "USD") => {
+    const value = Number(amount || 0);
+    try {
+      return new Intl.NumberFormat("fr-FR", {
+        style: "currency",
+        currency
+      }).format(value);
+    } catch {
+      return `${value.toFixed(2)} ${currency}`;
+    }
+  };
+
+  const date = (value) => {
+    if (!value) return "Date non disponible";
+    return new Date(value).toLocaleDateString("fr-FR");
+  };
+
+  const statusLabel = (status) => {
+    const labels = {
+      pending: "En attente",
+      confirmed: "Confirmée",
+      paid: "Payée",
+      validated: "Validée",
+      failed: "Échec",
+      cancelled: "Annulée",
+      rejected: "Refusée",
+      active: "Actif",
+      approved: "Approuvé",
+      inactive: "Inactif"
+    };
+
+    return labels[String(status || "").toLowerCase()] ||
+      status || "Non renseigné";
+  };
+
+  function message(text, isError = false) {
+    const element = $("dashboardMessage");
+    if (!element) return;
+
+    element.textContent = text;
+    element.style.display = "block";
+    element.style.borderLeft = isError
+      ? "4px solid #b42318"
+      : "4px solid #16794b";
+  }
+
+  function renderList(targetId, items, emptyText, renderer) {
+    const target = $(targetId);
+    if (!target) return;
+
+    if (!items || items.length === 0) {
+      target.innerHTML = `<p>${escapeHTML(emptyText)}</p>`;
+      return;
+    }
+
+    target.innerHTML = items.map(renderer).join("");
+  }
+
+  async function loadProfile(user) {
+    $("clientEmail").textContent = user.email || "";
+
+    const { data, error } = await client()
+      .from("profiles")
+      .select("full_name,email,whatsapp,country")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Profil :", error);
+      $("profileName").textContent = "Mon compte";
+      $("profileEmail").textContent = user.email || "";
+      return;
+    }
+
+    $("profileName").textContent =
+      data?.full_name || user.user_metadata?.full_name || "Mon compte";
+
+    $("profileEmail").textContent =
+      data?.email || user.email || "";
+
+    $("profileCountry").textContent =
+      data?.country ? `Pays : ${data.country}` : "";
+
+    $("profileWhatsapp").textContent =
+      data?.whatsapp ? `WhatsApp : ${data.whatsapp}` : "";
+  }
+
+  async function loadOrders(user) {
+    const { data, error } = await client()
+      .from("orders")
+      .select(
+        "id,order_number,product_name,amount,currency,status,payment_status,created_at,course_slug"
+      )
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Commandes :", error);
+      $("myOrders").innerHTML =
+        "<p>Impossible de charger les commandes pour le moment.</p>";
+      return [];
+    }
+
+    const orders = data || [];
+    $("orderCount").textContent = orders.length;
+
+    renderList(
+      "myOrders",
+      orders,
+      "Aucune commande enregistrée pour le moment.",
+      (order) => `
+        <article class="dashboard-item">
+          <strong>${escapeHTML(order.product_name || "Commande Lifteam")}</strong>
+          <p>Référence : ${escapeHTML(order.order_number || order.id)}</p>
+          <p>Montant : ${money(order.amount, order.currency)}</p>
+          <p>Commande : ${escapeHTML(statusLabel(order.status))}</p>
+          <p>Paiement : ${escapeHTML(statusLabel(order.payment_status))}</p>
+          <small>${date(order.created_at)}</small>
+        </article>
+      `
+    );
+
+    return orders;
+  }
+
+  async function loadPayments(user, orders) {
+    const { data, error } = await client()
+      .from("payments")
+      .select(
+        "id,order_id,method,amount,currency,status,transaction_reference,created_at"
+      )
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Paiements :", error);
+      $("myPayments").innerHTML =
+        "<p>Historique des paiements momentanément indisponible.</p>";
+      $("paymentCount").textContent = "—";
+      return;
+    }
+
+    const orderIds = new Set(orders.map((order) => order.id));
+    const payments = (data || []).filter(
+      (payment) => orderIds.has(payment.order_id)
+    );
+
+    $("paymentCount").textContent = payments.length;
+
+    renderList(
+      "myPayments",
+      payments,
+      "Aucun paiement enregistré pour le moment.",
+      (payment) => `
+        <article class="dashboard-item">
+          <strong>${escapeHTML(payment.method || "Mode non renseigné")}</strong>
+          <p>Montant : ${money(payment.amount, payment.currency)}</p>
+          <p>Statut : ${escapeHTML(statusLabel(payment.status))}</p>
+          <p>Référence : ${escapeHTML(payment.transaction_reference || "En attente")}</p>
+          <small>${date(payment.created_at)}</small>
+        </article>
+      `
+    );
+  }
+
+  async function loadCourses(orders) {
+    const confirmed = orders.filter((order) => {
+      const status = String(order.status || "").toLowerCase();
+      const payment = String(order.payment_status || "").toLowerCase();
+
+      return (
+        status === "confirmed" ||
+        status === "paid" ||
+        status === "validated" ||
+        payment === "confirmed" ||
+        payment === "paid" ||
+        payment === "validated"
+      );
+    });
+
+    $("courseCount").textContent = confirmed.length;
+
+    renderList(
+      "myCourses",
+      confirmed,
+      "Aucune formation confirmée pour le moment.",
+      (order) => `
+        <article class="dashboard-item">
+          <strong>${escapeHTML(order.product_name || "Formation Lifteam")}</strong>
+          <p>Accès : ${escapeHTML(statusLabel(order.status))}</p>
+          <small>Commande du ${date(order.created_at)}</small>
+        </article>
+      `
+    );
+  }
+
+  async function loadPartner(user) {
+    const target = $("partnerContent");
+
+    const { data, error } = await client()
+      .from("partners")
+      .select(
+        "id,partner_code,status,level,commission_rate,total_clicks,total_sales,total_revenue,total_commission,paid_commission"
+      )
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Partenaire :", error);
+      target.innerHTML =
+        "<p>Les informations du programme partenaire sont momentanément indisponibles.</p>";
+      return;
+    }
+
+    if (!data) {
+      target.innerHTML = `
+        <p>Vous n'êtes pas encore partenaire de Lifteam Digital Partners.</p>
+        <p>Vous pouvez découvrir le programme et soumettre une demande.</p>
+        <a class="btn btn-gold" href="digital-partners.html">
+          Découvrir le programme →
+        </a>
+      `;
+      return;
+    }
+
+    const isActive = String(data.status).toLowerCase() === "active";
+
+    target.innerHTML = `
+      <p><strong>Code partenaire :</strong>
+        ${escapeHTML(data.partner_code)}</p>
+
+      <p><strong>Statut :</strong>
+        ${escapeHTML(statusLabel(data.status))}</p>
+
+      <p><strong>Niveau :</strong>
+        ${escapeHTML(data.level || "Partenaire")}</p>
+
+      ${
+        isActive
+          ? `
+            <div class="dashboard-grid">
+              <article class="dp-card">
+                <p class="eyebrow dark">CLICS</p>
+                <h2>${Number(data.total_clicks || 0)}</h2>
+              </article>
+              <article class="dp-card">
+                <p class="eyebrow dark">VENTES</p>
+                <h2>${Number(data.total_sales || 0)}</h2>
+              </article>
+              <article class="dp-card">
+                <p class="eyebrow dark">CHIFFRE D'AFFAIRES</p>
+                <h2>${money(data.total_revenue)}</h2>
+              </article>
+              <article class="dp-card">
+                <p class="eyebrow dark">COMMISSIONS</p>
+                <h2>${money(data.total_commission)}</h2>
+              </article>
+              <article class="dp-card">
+                <p class="eyebrow dark">COMMISSIONS PAYÉES</p>
+                <h2>${money(data.paid_commission)}</h2>
+              </article>
+            </div>
+            <p>Taux de commission : ${Number(data.commission_rate || 0)} %</p>
+          `
+          : `
+            <p>Votre statut partenaire n'est pas encore actif.
+            Les fonctionnalités de promotion seront disponibles
+            après approbation.</p>
+          `
+      }
+
+      <a class="btn btn-gold" href="digital-partners.html">
+        Accéder à Digital Partners →
+      </a>
+    `;
+  }
+
+  async function init() {
+    const supabase = client();
+
+    if (!supabase) {
+      message("Connexion à Supabase indisponible. Vérifiez la configuration.", true);
+      return;
+    }
+
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error || !data?.session) {
+      message("Votre session n'est pas disponible. Veuillez vous reconnecter.", true);
+      return;
+    }
+
+    const user = data.session.user;
+
+    try {
+      await loadProfile(user);
+
+      const orders = await loadOrders(user);
+
+      await Promise.all([
+        loadCourses(orders),
+        loadPayments(user, orders),
+        loadPartner(user)
+      ]);
+
+      message("Votre espace client est chargé.");
+
+    } catch (error) {
+      console.error("Dashboard :", error);
+      message("Certaines informations n'ont pas pu être chargées.", true);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
